@@ -3,20 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M46D26Z4"></script>
-<!-- Removed inline tracking snippet that was appearing as visible page text. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
   <meta name="google-site-verification" content="nEdroAxk7Qwv6Vi8zyGGTBJIRJf1zGAntQyZ_Pq8E4I" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6540797721977706"
      crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="google-adsense-account" content="ca-pub-6540797721977706">
-  <meta name="description" content="Explore Battery Lab 3D: an interactive 3D battery pack simulator, series and parallel connection analyzer, electrical calculator, and virtual electronics workbench with a DC circuit solver and multimeter." />
+  <meta name="description" content="Explore Battery Lab 3D: battery simulator, Smart Battery Pack Designer 3D, electrical calculator, and virtual electronics workbench." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://battery.batterylab.workers.dev/" />
   <link rel="icon" type="image/png" href="/file_00000000a4348210be5b9336c4ca200b.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Battery Lab 3D" />
-  <meta property="og:title" content="Battery Lab 3D — Battery Simulator &amp; Electronics Workbench" />
-  <meta property="og:description" content="Simulate battery packs, explore series and parallel connections, calculate electrical values, and test circuits in a virtual electronics lab." />
+  <meta property="og:title" content="Battery Lab 3D — Battery Simulator, Smart Pack Designer &amp; Electronics Workbench" />
+  <meta property="og:description" content="Simulate battery packs, design educational 3D pack layouts, calculate electrical values, and explore virtual circuits." />
   <meta property="og:url" content="https://battery.batterylab.workers.dev/" />
   <meta property="og:image" content="https://battery.batterylab.workers.dev/file_00000000a4348210be5b9336c4ca200b.png" />
   <meta property="og:image:alt" content="Battery Lab 3D application icon" />
@@ -151,6 +155,48 @@
       header .flex.items-center.gap-1\.5 { gap: .35rem; }
       #btn-undo, #btn-projects, #btn-export-png { padding-inline: .55rem; }
     }
+    /* Responsive header: two compact rows prevent action clipping on narrow phones. */
+    @media (max-width: 767px) {
+      body.h-screen { height: 100dvh; }
+      body > header {
+        height: auto !important;
+        min-height: 3.5rem;
+        padding: .45rem .6rem !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: .4rem;
+      }
+      body > header > div:first-child { min-width: 0; }
+      body > header > div:first-child > div { min-width: 0; }
+      body > header h1 { white-space: nowrap; }
+      #header-controls {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        gap: .35rem !important;
+      }
+      #header-controls > button { flex: 0 0 auto; min-width: 2.25rem; min-height: 2.25rem; padding: .45rem !important; justify-content: center; }
+      #header-controls > button span:not(#low-perf-badge) { display: none !important; }
+      #header-controls #lang-selector { min-height: 2.25rem; width: 4.5rem; padding-left: .45rem; padding-right: 1.35rem; }
+      #header-controls > div.relative { flex: 0 0 auto; }
+      #sidebar-nav { top: 6.35rem; bottom: 0; max-height: calc(100dvh - 6.35rem); }
+      .section-view { min-width: 0; }
+    }
+    @media (max-width: 360px) {
+      body > header { padding-inline: .45rem !important; }
+      #header-controls { gap: .25rem !important; }
+      #header-controls > button { min-width: 2.1rem; padding: .38rem !important; }
+      #header-controls #lang-selector { width: 4.1rem; }
+      body > header h1 { font-size: .82rem; }
+    }
+    @media (min-width: 641px) and (max-width: 1023px) {
+      #header-controls { gap: .35rem; }
+      #header-controls > button { padding-inline: .55rem; }
+    }
   </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden select-none">
@@ -159,7 +205,7 @@
   <header class="h-14 bg-slate-900/95 border-b border-slate-800 px-3 sm:px-4 flex items-center justify-between gap-2 z-30 shrink-0">
     <!-- Brand & Mobile Sidebar Toggle -->
     <div class="flex items-center gap-2.5">
-      <button id="btn-mobile-menu" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" aria-label="Menu">
+      <button id="btn-mobile-menu" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700" aria-label="Open navigation menu" aria-controls="sidebar-nav" aria-expanded="false">
         <i data-lucide="menu" class="w-4 h-4"></i>
       </button>
       <div class="flex items-center gap-2">
@@ -200,7 +246,7 @@
     </div>
 
     <!-- Global Controls: Low-Perf, Project Actions, Language -->
-    <div class="flex items-center gap-1.5 sm:gap-2">
+    <div id="header-controls" class="flex items-center gap-1.5 sm:gap-2">
       <!-- Low-Performance Mode Toggle -->
       <button id="btn-low-perf" title="Optimize for AMD A4 / Integrated Graphics" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
         <i data-lucide="cpu" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -307,7 +353,16 @@
         </div>
       </div>
 
-      <!-- Sidebar Footer: Quick Safety Note -->
+
+        <a href="smart-pack-designer.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-start text-sm font-medium text-cyan-200 hover:bg-slate-800/80 border border-cyan-500/20 transition">
+          <span class="text-cyan-400">⬡</span><span><span class="block">Smart Battery Pack Designer 3D</span><span class="block text-[10px] text-slate-400">Configuration, layout &amp; exports</span></span>
+        </a>
+
+        <a href="advanced.html" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-start text-sm font-medium text-cyan-200 hover:bg-slate-800/80 border border-cyan-500/20 transition">
+          <span class="text-cyan-400">▦</span><span><span class="block">Advanced Engineering Suite</span><span class="block text-[10px] text-slate-400">BMS, Analysis, Health, Scope</span></span>
+        </a>
+
+            <!-- Sidebar Footer: Quick Safety Note -->
       <div class="p-3 border-t border-slate-800 text-[11px] text-slate-400 bg-slate-950/40">
         <div class="flex items-center gap-1.5 text-amber-400 font-medium mb-1">
           <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
@@ -2958,6 +3013,8 @@
 
       // Close mobile drawer if open
       document.getElementById('sidebar-nav').classList.add('-translate-x-full');
+      const menuButton = document.getElementById('btn-mobile-menu');
+      if (menuButton) { menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Open navigation menu'); }
 
       if (sectionName === 'simulator') {
         setTimeout(onThreeResize, 30);
@@ -3080,21 +3137,14 @@
             nextBatId = Math.max(1, ...state.batteries.map(b => b.id + 1));
             nextWireId = Math.max(1, ...state.wires.map(w => w.id + 1));
             if (proj.lab) {
-              labState.components = JSON.parse(JSON.stringify(Array.isArray(proj.lab.components) ? proj.lab.components : []));
-              labState.wires = JSON.parse(JSON.stringify(Array.isArray(proj.lab.wires) ? proj.lab.wires : []));
+              labState.components = JSON.parse(JSON.stringify(proj.lab.components || []));
+              labState.wires = JSON.parse(JSON.stringify(proj.lab.wires || []));
               labState.tool = proj.lab.tool || 'select';
               labState.dmmMode = proj.lab.dmmMode || 'V';
               labState.redProbe = proj.lab.redProbe || { col: 2, row: 0 };
               labState.blackProbe = proj.lab.blackProbe || { col: 2, row: 1 };
-            } else {
-              labState.components = [];
-              labState.wires = [];
-              labState.tool = 'select';
-              labState.dmmMode = 'V';
-              labState.redProbe = { col: 2, row: 0 };
-              labState.blackProbe = { col: 2, row: 1 };
+              nextLabId = Math.max(1, ...labState.components.map(c => Number(c.id || 0) + 1));
             }
-            nextLabId = Math.max(1, ...labState.components.map(c => Number(c.id || 0) + 1));
             if (proj.calc && typeof proj.calc === 'object') state.calc = { ...state.calc, ...proj.calc };
             undoHistory.length = 0;
             lastUndoSnapshot = JSON.stringify(captureWorkspaceSnapshot());
@@ -3152,8 +3202,23 @@
         btn.addEventListener('click', () => switchSection(btn.dataset.section));
       });
 
-      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
-        document.getElementById('sidebar-nav').classList.toggle('-translate-x-full');
+      const mobileMenuButton = document.getElementById('btn-mobile-menu');
+      const mobileSidebar = document.getElementById('sidebar-nav');
+      const setMobileMenuOpen = (open) => {
+        mobileSidebar.classList.toggle('-translate-x-full', !open);
+        mobileMenuButton.setAttribute('aria-expanded', String(open));
+        mobileMenuButton.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      };
+      mobileMenuButton.addEventListener('click', () => {
+        setMobileMenuOpen(mobileSidebar.classList.contains('-translate-x-full'));
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMobileMenuOpen(false);
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (window.innerWidth < 1024 && !mobileSidebar.contains(event.target) && !mobileMenuButton.contains(event.target)) {
+          setMobileMenuOpen(false);
+        }
       });
 
       // Language Switcher
@@ -3165,12 +3230,10 @@
       document.getElementById('btn-low-perf').addEventListener('click', () => {
         state.lowPerf = !state.lowPerf;
         const badge = document.getElementById('low-perf-badge');
-        if (badge) badge.className = state.lowPerf ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-600';
-        if (renderer) {
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.lowPerf ? 1.0 : 1.5));
-          rebuild3DScene();
-        }
-        showToast(state.lowPerf ? 'Low-Performance Mode Enabled' : 'Standard Render Quality Restored');
+        badge.className = state.lowPerf ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-600';
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.lowPerf ? 1.0 : 1.5));
+        rebuild3DScene();
+        showToast(state.lowPerf ? 'Low-Performance Mode Enabled (1.0x PixelRatio, Low-Poly)' : 'Standard Render Quality Restored');
       });
 
       // Add Battery Buttons
@@ -3420,16 +3483,16 @@
 
       document.getElementById('btn-export-png').onclick = () => {
         try {
-          let canvas;
+          let dataUrl = '';
           if (state.activeSection === 'laboratory') {
-            canvas = document.getElementById('lab-canvas');
+            const labCanvas = document.getElementById('lab-canvas');
+            if (!labCanvas) throw new Error('Laboratory canvas is unavailable.');
+            dataUrl = labCanvas.toDataURL('image/png');
           } else {
-            if (!renderer || !scene || !camera) throw new Error('3D renderer is not available.');
+            if (!renderer || !scene || !camera) throw new Error('3D renderer is not ready.');
             renderer.render(scene, camera);
-            canvas = renderer.domElement;
+            dataUrl = renderer.domElement.toDataURL('image/png');
           }
-          if (!canvas || typeof canvas.toDataURL !== 'function') throw new Error('Canvas is not available.');
-          const dataUrl = canvas.toDataURL('image/png');
           const a = document.createElement('a');
           a.href = dataUrl;
           a.download = `BatteryLab3D_${state.packAnalysis?.topology || 'export'}.png`;
@@ -3438,19 +3501,13 @@
           a.remove();
           showToast('Exported PNG snapshot.');
         } catch (error) {
-          console.error('PNG export failed:', error);
-          showToast('PNG export failed. Please try again.', 'error');
+          showToast(`PNG export failed: ${error.message || 'canvas unavailable'}`, 'error');
         }
       };
 
       document.getElementById('btn-reset-all').onclick = () => {
-        if (!window.confirm('Reset the battery pack and laboratory to their default state?')) return;
         loadBatteryPackPreset('1s1p');
         loadLabCircuitPreset('led_resistor');
-        undoHistory.length = 0;
-        lastUndoSnapshot = JSON.stringify(captureWorkspaceSnapshot());
-        const undoButton = document.getElementById('btn-undo');
-        if (undoButton) undoButton.disabled = true;
         showToast('Workspace reset to default.');
       };
 

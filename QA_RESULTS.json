@@ -1,0 +1,31 @@
+{
+  "index.html": {
+    "bytes": 168246,
+    "duplicate_ids": [],
+    "has_viewport": true,
+    "title": true
+  },
+  "advanced.html": {
+    "bytes": 19668,
+    "duplicate_ids": [],
+    "has_viewport": true,
+    "title": true
+  },
+  "checks": {
+    "advanced_link": true,
+    "mobile_menu_aria": true,
+    "mobile_breakpoints": true,
+    "escape_menu_close": true,
+    "png_export_error_handling": true,
+    "advanced_live_input_bindings": true,
+    "advanced_csv_validation": true,
+    "advanced_print_css": true,
+    "advanced_disclaimer": true,
+    "privacy_page_present": true,
+    "google_verification_present": true,
+    "robots_present": true,
+    "sitemap_present": true,
+    "package_manifest_present": false,
+    "test_config_present": false
+  }
+}

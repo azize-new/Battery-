@@ -1,29 +1,35 @@
-Battery Lab 3D — Updated Project
-=================================
+Battery Lab 3D — Bug Fix Update
+================================
 
-WHAT CHANGED
-- Refreshed the interface with a cleaner dark theme, cyan/mint highlights,
-  improved focus states, compact controls, and subtle section transitions.
-- Added an Undo button in the top toolbar and Ctrl+Z keyboard shortcut.
-- Undo history stores up to 40 workspace checkpoints in the current browser session.
-- Expanded project saving/loading to retain calculator settings, lab tools,
-  multimeter mode, probe positions, components, and wires.
-- Loading a project recalculates the next lab component ID to avoid collisions.
-- Existing project manager supports multiple named projects (up to 20 saved
-  locally in this browser).
+This package preserves the existing Battery Lab 3D project and applies a
+responsive header/navigation fix, advanced-suite live calculations and
+validation, responsive canvas sizing, and safer PNG/CSV export handling.
 
 DEPLOY
-1. Extract this ZIP.
-2. Upload the contents of the Battery--main folder to the root of your GitHub
-   repository, replacing the existing files when prompted.
-3. Commit the changes and wait for Cloudflare Pages/Workers deployment.
-4. Open https://battery.batterylab.workers.dev/ and test Undo and Projects.
+1. Back up the current repository/deployment.
+2. Extract this ZIP.
+3. Upload the CONTENTS of the Battery--main folder to the same deployment root
+   used by the existing Cloudflare Pages/Workers project.
+4. Keep the existing Cloudflare build/output settings; these pages are static
+   HTML and do not require a package build step.
+5. Wait for deployment, then test:
+   - https://battery.batterylab.workers.dev/
+   - https://battery.batterylab.workers.dev/advanced.html
+
+TEST STATUS
+- Homepage module and advanced-suite JavaScript passed Node syntax checks.
+- Static HTML checks found no duplicate IDs and confirmed key files/handlers.
+- No package.json, build script, or configured automated test suite exists.
+- A post-patch browser run was blocked in the build environment. See
+  UPDATE_NOTES.md for the exact scope and remaining manual tests.
 
 IMPORTANT
-- Projects are stored in the browser's localStorage; they do not synchronize
-  between different browsers or devices.
-- Undo history is temporary and is cleared when the page is reloaded.
-- JavaScript module syntax was checked. This is not a full live-browser QA pass;
-  test 3D dragging, breadboard interactions, calculations, and mobile layout
-  after deployment.
-- Keep a local copy of the previous repository as a backup.
+- This ZIP does not itself update the live website.
+- Saved projects remain in browser localStorage; there is no cloud sync.
+- BMS, discharge, battery health, and oscilloscope tools are educational
+  simulations, not hardware measurement or certified battery safety controls.
+- Keep the existing Google verification file, AdSense metadata, privacy page,
+  robots.txt, sitemap.xml, and favicon when deploying.
+
+
+New module: Smart Battery Pack Designer 3D. See SMART_PACK_DESIGNER_NOTES.md for features, assumptions, limitations, tests, and deployment instructions. Open smart-pack-designer.html or use the new homepage sidebar link.
