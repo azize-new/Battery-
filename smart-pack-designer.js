@@ -47,12 +47,30 @@ function buildScene(){
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(d.W,d.H,d.L)),new THREE.LineBasicMaterial({color:0x3b829f,transparent:true,opacity:.9}));edges.position.y=d.H/2;packGroup.add(edges);enclosure=outer;
   coverMesh=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,d.W-2*d.wall),Math.max(1,d.wall),Math.max(1,d.L-2*d.wall)),new THREE.MeshStandardMaterial({color:0x1e607b,transparent:true,opacity:.35,roughness:.5}));coverMesh.position.y=d.H-d.wall/2;packGroup.add(coverMesh);coverMesh.visible=state.showCover;
   state.positions.forEach((p,i)=>makeCell(i,new THREE.Vector3(p.x,d.wall+d.h/2,p.z),i%Math.max(1,state.P)));
-  updateSelection();checkGeometry();fitCameraTarget();
+  updateSelection();checkGeometry();fitCameraTarget();requestRender();
 }
 function fitCameraTarget(){const d=dims(),max=Math.max(d.L,d.W,d.H,80);controls.target.set(0,d.H/2,0);camera.position.set(max*1.5,max*1.2,max*1.7);camera.near=.1;camera.far=max*20;camera.updateProjectionMatrix();controls.update();}
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-let resizeRaf=0;new ResizeObserver(()=>{cancelAnimationFrame(resizeRaf);resizeRaf=requestAnimationFrame(resize);}).observe(canvas);
-let running=true;function animate(){if(!running)return;requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();document.addEventListener('visibilitychange',()=>{if(document.hidden){running=false;}else if(!running){running=true;animate();}});
+let resizeRaf=0;
+let renderRaf=0;
+function requestRender(){
+  if(document.hidden||renderRaf)return;
+  renderRaf=requestAnimationFrame(()=>{
+    renderRaf=0;
+    controls.update();
+    renderer.render(scene,camera);
+  });
+}
+controls.addEventListener('change',requestRender);
+new ResizeObserver(()=>{
+  cancelAnimationFrame(resizeRaf);
+  resizeRaf=requestAnimationFrame(()=>{resize();requestRender();});
+}).observe(canvas);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(renderRaf)cancelAnimationFrame(renderRaf);renderRaf=0;}
+  else requestRender();
+});
+requestRender();
 
 function validateInputs(){const d=dims(),v=[num('count'),num('nominal'),num('vmin'),num('vmax'),num('capacity'),d.d,d.h,d.L,d.W,d.H,num('targetV'),num('targetAh'),num('maxCells')];
  if(!v.every(positive))return 'Complete all required fields with positive values.';
@@ -91,11 +109,11 @@ function updateHistoryButtons(){$('undo').disabled=!state.history.length;$('redo
 function restorePositions(pos){state.positions=pos.map(p=>({...p}));buildScene();updatePhysical();}
 function undo(){if(!state.history.length)return;state.future.push(state.positions.map(p=>({...p})));restorePositions(state.history.pop());updateHistoryButtons();}
 function redo(){if(!state.future.length)return;state.history.push(state.positions.map(p=>({...p})));restorePositions(state.future.pop());updateHistoryButtons();}
-function updateSelection(){cellMeshes.forEach((g,i)=>{const selected=i===state.selected;g.userData.body.material.emissive.setHex(selected?0x124b62:0x000000);g.userData.ring.visible=selected;});$('selection').textContent=state.selected>=0?`Selected cell ${state.selected+1} · x ${fmt(state.positions[state.selected]?.x||0,1)} · z ${fmt(state.positions[state.selected]?.z||0,1)} mm`:'No cell selected';}
+function updateSelection(){cellMeshes.forEach((g,i)=>{const selected=i===state.selected;g.userData.body.material.emissive.setHex(selected?0x124b62:0x000000);g.userData.ring.visible=selected;});$('selection').textContent=state.selected>=0?`Selected cell ${state.selected+1} · x ${fmt(state.positions[state.selected]?.x||0,1)} · z ${fmt(state.positions[state.selected]?.z||0,1)} mm` :'No cell selected';requestRender();}
 function setView(which){const d=dims(),m=Math.max(d.L,d.W,d.H)*1.8;controls.target.set(0,d.H/2,0);camera.up.set(0,1,0);if(which==='front')camera.position.set(0,d.H/2,m);if(which==='side')camera.position.set(m,d.H/2,0);if(which==='top'){camera.position.set(0,m,0.001);camera.up.set(0,0,-1);}if(which==='reset')camera.position.set(m*.8,m*.75,m);camera.lookAt(controls.target);controls.update();}
 function pointerCoords(e){const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;}
 function pickCell(e){pointerCoords(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(cellMeshes,true);if(!hits.length)return -1;let obj=hits[0].object;while(obj.parent&&obj.userData.index===undefined)obj=obj.parent;return Number.isInteger(obj.userData.index)?obj.userData.index:-1;}
-function movePointer(e){if(!dragging||state.selected<0)return;pointerCoords(e);raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(dragPlane,hit)){const p=state.positions[state.selected];p.x=Math.round(hit.x*10)/10;p.z=Math.round(hit.z*10)/10;cellMeshes[state.selected].position.x=p.x;cellMeshes[state.selected].position.z=p.z;updatePhysical();updateSelection();}}
+function movePointer(e){if(!dragging||state.selected<0)return;pointerCoords(e);raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(dragPlane,hit)){const p=state.positions[state.selected];p.x=Math.round(hit.x*10)/10;p.z=Math.round(hit.z*10)/10;cellMeshes[state.selected].position.x=p.x;cellMeshes[state.selected].position.z=p.z;updatePhysical();updateSelection();requestRender();}}
 canvas.addEventListener('pointerdown',e=>{const i=pickCell(e);state.selected=i;updateSelection();if(i>=0){pointerDown={x:e.clientX,y:e.clientY};dragging=true;controls.enabled=false;const d=dims();dragPlane.constant=-(d.wall+d.h/2);canvas.setPointerCapture(e.pointerId);pushHistory();}});
 canvas.addEventListener('pointermove',movePointer);
 function endDrag(){dragging=false;pointerDown=null;controls.enabled=true;updatePhysical();}
@@ -105,13 +123,51 @@ function applyPreset(){const p=$('profile').value;const sets={liion:{chem:'Li-io
 $('profile').addEventListener('change',applyPreset);
 $('generate').onclick=()=>solve();$('manual').onclick=()=>{if(!state.generated){setStatus('warnings','Generate a mathematical candidate first.','warn');return;}createLayout();};$('arrangement').onchange=()=>{if(state.generated)createLayout();};
 $('undo').onclick=undo;$('redo').onclick=redo;$('resetlayout').onclick=()=>{if(!state.generated)return;pushHistory();state.positions=state.initialPositions.map(p=>({...p}));buildScene();updatePhysical();};$('rotate').onclick=()=>{if(state.selected<0)return;pushHistory();const p=state.positions[state.selected];[p.x,p.z]=[-p.z,p.x];buildScene();updatePhysical();};
-$('cover').onclick=()=>{state.showCover=!state.showCover;if(coverMesh)coverMesh.visible=state.showCover;$('cover').textContent=state.showCover?'Hide cover':'Show cover';};$('front').onclick=()=>setView('front');$('side').onclick=()=>setView('side');$('topview').onclick=()=>setView('top');$('resetcam').onclick=()=>setView('reset');
+$('cover').onclick=()=>{state.showCover=!state.showCover;if(coverMesh)coverMesh.visible=state.showCover;requestRender();$('cover').textContent=state.showCover?'Hide cover':'Show cover';};$('front').onclick=()=>setView('front');$('side').onclick=()=>setView('side');$('topview').onclick=()=>setView('top');$('resetcam').onclick=()=>setView('reset');
 
 function projectData(){return {version:1,savedAt:new Date().toISOString(),inputs:Object.fromEntries(ids.map(id=>[id,$(id).value])),S:state.S,P:state.P,count:state.count,positions:state.positions.map(p=>({...p})),initialPositions:state.initialPositions.map(p=>({...p})),generated:state.generated,showCover:state.showCover};}
 const STORAGE_KEY='batteryLab.smartPack.projects.v1';
-function getProjects(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}catch{return [];}}
-function saveProject(duplicate=false){const projects=getProjects(),data=projectData(),name=`Smart Pack ${new Date().toLocaleString()}`;data.name=name;if(duplicate||!projects.length||!projects[0].name)projects.unshift(data);else projects[0]=data;localStorage.setItem(STORAGE_KEY,JSON.stringify(projects.slice(0,30)));$('project-state').textContent=`${duplicate?'Duplicated':'Saved'} locally: ${name}.`;}
-function loadProject(){const projects=getProjects();if(!projects.length){$('project-state').textContent='No saved Smart Pack projects in this browser.';return;}const chosen=projects[0];Object.entries(chosen.inputs||{}).forEach(([id,v])=>{if($(id))$(id).value=v;});state.S=chosen.S||0;state.P=chosen.P||0;state.count=chosen.count||0;state.positions=chosen.positions||[];state.initialPositions=chosen.initialPositions||state.positions.map(p=>({...p}));state.generated=!!chosen.generated;state.showCover=chosen.showCover!==false;buildScene();updatePhysical();if(state.generated){$('layout-pill').textContent=`${state.S}S · ${state.P}P · ${state.count} cells`;solve();if(chosen.positions?.length){state.positions=chosen.positions;buildScene();updatePhysical();}}$('project-state').textContent=`Loaded ${chosen.name||'saved project'} from local browser storage.`;}
+function getProjects(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+    if(!Array.isArray(parsed))return [];
+    return parsed.filter(item=>item&&typeof item==='object'&&item.inputs&&typeof item.inputs==='object');
+  }catch{return [];}
+}
+function saveProject(duplicate=false){
+  const projects=getProjects(),data=projectData(),name=`Smart Pack ${new Date().toLocaleString()}`;
+  data.name=name;
+  if(duplicate||!projects.length||!projects[0].name)projects.unshift(data);else projects[0]=data;
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(projects.slice(0,30)));
+    $('project-state').textContent=`${duplicate?'Duplicated':'Saved'} locally: ${name}.`;
+  }catch{
+    $('project-state').textContent='Could not save: browser storage is unavailable or full. Export a CSV or 3D model instead.';
+  }
+}
+function loadProject(){
+  const projects=getProjects();
+  if(!projects.length){$('project-state').textContent='No valid saved Smart Pack projects in this browser.';return;}
+  const chosen=projects[0];
+  const safePositions=value=>Array.isArray(value)&&value.length<=120&&value.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z));
+  if(!safePositions(chosen.positions||[])||!safePositions(chosen.initialPositions||chosen.positions||[])){
+    $('project-state').textContent='The saved project data is invalid and was not loaded.';
+    return;
+  }
+  Object.entries(chosen.inputs||{}).forEach(([id,v])=>{if($(id)&&typeof v==='string')$(id).value=v;});
+  state.S=Number.isInteger(chosen.S)?chosen.S:0;state.P=Number.isInteger(chosen.P)?chosen.P:0;
+  state.count=Number.isInteger(chosen.count)?chosen.count:0;
+  state.positions=chosen.positions||[];
+  state.initialPositions=chosen.initialPositions||state.positions.map(p=>({...p}));
+  state.generated=!!chosen.generated;state.showCover=chosen.showCover!==false;
+  buildScene();updatePhysical();
+  if(state.generated){
+    $('layout-pill').textContent=`${state.S}S · ${state.P}P · ${state.count} cells`;
+    solve();
+    if(chosen.positions?.length){state.positions=chosen.positions.map(p=>({...p}));buildScene();updatePhysical();}
+  }
+  $('project-state').textContent=`Loaded ${chosen.name||'saved project'} from local browser storage.`;
+}
 $('save').onclick=()=>saveProject(false);$('load').onclick=loadProject;$('duplicate').onclick=()=>saveProject(true);
 $('reset').onclick=()=>{ids.forEach(id=>$(id).value=defaults[id]);state.S=state.P=state.count=0;state.positions=[];state.initialPositions=[];state.generated=false;state.selected=-1;state.candidate=null;$('layout-pill').textContent='Not generated';$('outV').textContent=$('outRange').textContent=$('outAh').textContent=$('outWh').textContent=$('outR').textContent=$('outA').textContent=$('outSP').textContent=$('outN').textContent='—';$('bms-info').textContent='Awaiting a candidate. BMS selection and real protection compatibility are not certified by this simulator.';setStatus('electrical-status','Inputs reset. Generate a candidate when ready.','warn');setStatus('warnings','No candidate has been generated.','warn');buildScene();updatePhysical();};
 

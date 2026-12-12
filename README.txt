@@ -33,3 +33,10 @@ IMPORTANT
 
 
 New module: Smart Battery Pack Designer 3D. See SMART_PACK_DESIGNER_NOTES.md for features, assumptions, limitations, tests, and deployment instructions. Open smart-pack-designer.html or use the new homepage sidebar link.
+
+
+Final repair pass:
+- Smart Pack Designer now renders on demand instead of continuously while idle.
+- Local project save/load handles unavailable storage and malformed project data.
+- Smart Pack Designer has a semantic H1 and completed social/crawler metadata.
+- See REPAIR_REPORT.md for test evidence and browser-level verification limits.
